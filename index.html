@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>開案工具使用說明</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* 版面：左側固定目錄＋右側單欄說明，每一步「文字在上、截圖在下」，截圖上疊紅框 */
+:root{
+  --bg:#f6f7f5; --surface:#ffffff; --ink:#1d2421; --muted:#5d6762; --line:#dde2de;
+  --accent:#0f6b5c; --accent-soft:#e3f1ed;
+  --info:#2f5f8a; --info-soft:#e8f0f7;
+  --warn:#8a5a12; --warn-soft:#fbf1df;
+  --known:#9c2f2f; --known-soft:#f9e9e7;
+  --note:#6b5800; --note-soft:#fff6c4;
+  --box:#e0262b;
+  --font-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#131816; --surface:#1b2220; --ink:#e7ece9; --muted:#9aa6a0; --line:#2c3632;
+  --accent:#5cc3ad; --accent-soft:#1d3530;
+  --info:#8fb8de; --info-soft:#1b2a38;
+  --warn:#e3b86b; --warn-soft:#33281a;
+  --known:#f08f86; --known-soft:#3a2220;
+  --note:#f1dc6a; --note-soft:#3a3413;
+  --box:#ff4d52; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#131816; --surface:#1b2220; --ink:#e7ece9; --muted:#9aa6a0; --line:#2c3632;
+  --accent:#5cc3ad; --accent-soft:#1d3530;
+  --info:#8fb8de; --info-soft:#1b2a38;
+  --warn:#e3b86b; --warn-soft:#33281a;
+  --known:#f08f86; --known-soft:#3a2220;
+  --note:#f1dc6a; --note-soft:#3a3413;
+  --box:#ff4d52; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.75}
+.wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px;max-width:1180px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 80px}
+@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);gap:16px}.toc{position:static!important;max-height:none!important}}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);align-self:start;max-height:calc(100vh - 32px);overflow:auto;font-size:14px}
+.toc h4{margin:0 0 8px;font-size:12px;letter-spacing:.08em;color:var(--muted);font-weight:500}
+.toc a{display:block;padding:6px 10px;border-radius:6px;color:var(--ink);text-decoration:none}
+.toc a:hover,.toc a:focus-visible{background:var(--accent-soft);outline:none}
+button{font:inherit;font-size:14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{min-width:0;max-width:760px}
+header.doc{margin-bottom:28px}
+header.doc .ver{font-family:var(--font-mono);font-size:12px;color:var(--muted);letter-spacing:.04em}
+header.doc h1{font-size:34px;line-height:1.25;margin:6px 0 8px;text-wrap:balance}
+header.doc p{margin:0;color:var(--muted)}
+.block{position:relative;margin:0 0 18px}
+.block h2{font-size:24px;margin:44px 0 4px;padding-bottom:8px;border-bottom:2px solid var(--accent);text-wrap:balance}
+.block .txt{white-space:pre-wrap}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.step h3,.callout h3,.faq h3{font-size:17px;margin:0 0 6px}
+.shot{margin:12px 0 0;position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg);line-height:0}
+.shot img{width:100%;height:auto;display:block}
+.shot .box{position:absolute;border:3px solid var(--box);border-radius:6px;box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+.callout{border-radius:var(--r);padding:14px 18px;border-left:4px solid}
+.callout.info{background:var(--info-soft);border-color:var(--info)} .callout.info h3{color:var(--info)}
+.callout.warn{background:var(--warn-soft);border-color:var(--warn)} .callout.warn h3{color:var(--warn)}
+.callout.known{background:var(--known-soft);border-color:var(--known)} .callout.known h3{color:var(--known)}
+.tag{display:inline-block;font-size:12px;font-weight:500;letter-spacing:.04em;margin-right:6px}
+.faq{border-bottom:1px solid var(--line);padding:4px 0 14px}
+.bar{position:absolute;top:8px;right:8px;display:flex;gap:4px;opacity:0;transition:opacity .15s}
+.block:hover .bar,.block:focus-within .bar{opacity:1}
+.bar button{padding:3px 8px;font-size:12px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.links a{display:inline-block;padding:8px 14px;border-radius:8px;background:var(--accent);color:var(--surface);text-decoration:none;font-size:14px;font-weight:500}
+.links a:hover{filter:brightness(1.1)}
+.links a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <nav class="toc" aria-label="目錄">
+    <h4>目錄</h4>
+    <div id="toc"></div>
+  </nav>
+  <main>
+    <header class="doc">
+      <div class="ver" id="ver"></div>
+      <h1 id="docTitle"></h1>
+      <p id="docSub"></p>
+    </header>
+    <div id="blocks"><p class="hint">說明載入中…</p></div>
+  </main>
+</div>
+
+<script>
+(() => {
+  let doc = null, commentsApi = null;
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const tagFor = { info: "說明", warn: "注意", known: "已知問題" };
+
+  function render() {
+    $("ver").textContent = doc.version || "";
+    $("docTitle").textContent = doc.title || "";
+    $("docSub").textContent = doc.subtitle || "";
+    const root = $("blocks"); root.textContent = "";
+    const toc = $("toc"); toc.textContent = "";
+    doc.blocks.forEach((b) => {
+      const wrap = el("section", "block"); wrap.id = b.id;
+      let inner;
+      if (b.kind === "h2") {
+        inner = el("h2", null, b.title);
+        const a = el("a", null, b.title); a.href = "#" + b.id; toc.appendChild(a);
+      } else if (b.kind === "p") {
+        inner = el("div", "txt", b.text);
+      } else {
+        inner = el("div", b.kind === "callout" ? "callout " + (b.tone || "info") : b.kind === "faq" ? "faq" : "step");
+        const h = el("h3");
+        if (b.kind === "callout") h.appendChild(el("span", "tag", tagFor[b.tone] || "說明"));
+        h.appendChild(el("span", null, b.title || "")); inner.appendChild(h);
+        if (b.text != null) inner.appendChild(el("div", "txt", b.text));
+        if (b.links) inner.appendChild(links(b.links));
+        if (b.img) inner.appendChild(shot(b));
+      }
+      wrap.appendChild(inner);
+      if (commentsApi) {
+        const bar = el("div", "bar"), bc = el("button", null, "留言"); bc.type = "button";
+        bc.onclick = () => commentsApi.openComposer({ element: inner }).catch(() => {});
+        bar.appendChild(bc); wrap.appendChild(bar);
+      }
+      root.appendChild(wrap);
+    });
+  }
+
+  function links(list) {
+    const row = el("div", "links");
+    list.forEach((l) => { const a = el("a", null, l.label); a.href = l.url; a.target = "_blank"; a.rel = "noopener"; row.appendChild(a); });
+    return row;
+  }
+
+  function shot(b) {
+    const fig = el("figure", "shot"); fig.style.margin = "12px 0 0";
+    const img = new Image(); img.alt = b.caption || b.title || ""; img.loading = "lazy"; img.src = b.img;
+    fig.appendChild(img);
+    (b.boxes || []).forEach((bx) => {
+      const d = el("div", "box"); Object.assign(d.style, { left: bx.x + "%", top: bx.y + "%", width: bx.w + "%", height: bx.h + "%" });
+      fig.appendChild(d);
+    });
+    if (!b.caption) return fig;
+    const holder = el("div"); holder.append(fig, el("figcaption", null, b.caption)); return holder;
+  }
+
+  fetch("content.json", { cache: "no-store" }).then((r) => r.json()).then((j) => { doc = j; render(); })
+    .catch(() => { $("blocks").textContent = "說明內容載入失敗，請重新整理。"; });
+
+  // 留言只在 claude.ai 上有；放到其他網站時不會出現
+  if (window.claude && claude.use) claude.use("comments").then((c) => { commentsApi = c; if (c && doc) render(); });
+})();
+</script>
+
+</html>
